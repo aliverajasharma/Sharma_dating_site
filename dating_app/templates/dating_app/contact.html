@@ -1,0 +1,383 @@
+{% extends 'dating_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Contact Page Styles */
+    .contact-page {
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        min-height: 100vh;
+        animation: fadeIn 0.8s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Header Styles */
+    .page-header {
+        position: relative;
+        padding-bottom: 20px;
+        margin-bottom: 50px;
+        text-align: center;
+    }
+    
+    .page-header h1 {
+        color: #ff6b6b;
+        font-weight: 800;
+        font-size: 2.8rem;
+        text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        position: relative;
+        display: inline-block;
+    }
+    
+    .page-header h1::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: linear-gradient(90deg, #ff6b6b, #ffbe76);
+        border-radius: 2px;
+        animation: expandLine 1s ease forwards;
+    }
+    
+    @keyframes expandLine {
+        from { width: 0; }
+        to { width: 100px; }
+    }
+    
+    /* Card Styles */
+    .contact-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        overflow: hidden;
+        background-color: white;
+        height: 100%;
+    }
+    
+    .contact-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .card-body {
+        padding: 2.5rem;
+    }
+    
+    /* Contact Info Styles */
+    .contact-info-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+        padding: 15px;
+        border-radius: 12px;
+    }
+    
+    .contact-info-item:hover {
+        background-color: rgba(255, 107, 107, 0.05);
+        transform: translateX(5px);
+    }
+    
+    .contact-icon {
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, rgba(255, 107, 107, 0.1) 0%, rgba(255, 190, 118, 0.1) 100%);
+        border-radius: 50%;
+        margin-right: 20px;
+        font-size: 1.8rem;
+        color: #ff6b6b;
+        transition: all 0.3s ease;
+    }
+    
+    .contact-info-item:hover .contact-icon {
+        transform: scale(1.1);
+        background: linear-gradient(135deg, #ff6b6b, #ffbe76);
+        color: white;
+    }
+    
+    .contact-info-text h3 {
+        color: #343a40;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+    }
+    
+    .contact-info-text p {
+        color: #6c757d;
+        margin-bottom: 0;
+    }
+    
+    /* Form Styles */
+    .contact-form .form-control {
+        border-radius: 12px;
+        padding: 15px 20px;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+        margin-bottom: 1.5rem;
+    }
+    
+    .contact-form .form-control:focus {
+        border-color: #ff6b6b;
+        box-shadow: 0 0 0 0.25rem rgba(255, 107, 107, 0.2);
+    }
+    
+    .form-label {
+        font-weight: 500;
+        color: #495057;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Button Styles */
+    .submit-btn {
+        background: linear-gradient(135deg, #ff6b6b, #ffbe76);
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        color: white;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        width: 100%;
+        margin-top: 10px;
+    }
+    
+    .submit-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+    }
+    
+    .submit-btn:active {
+        transform: translateY(-1px);
+    }
+    
+    /* FAQ Styles */
+    .faq-accordion .accordion-item {
+        border: none;
+        margin-bottom: 15px;
+        border-radius: 12px !important;
+        overflow: hidden;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+    
+    .faq-accordion .accordion-button {
+        border-radius: 12px !important;
+        padding: 1.2rem 1.5rem;
+        font-weight: 500;
+        background-color: white;
+        color: #343a40;
+        transition: all 0.3s ease;
+    }
+    
+    .faq-accordion .accordion-button:not(.collapsed) {
+        background-color: white;
+        color: #ff6b6b;
+        box-shadow: none;
+    }
+    
+    .faq-accordion .accordion-button:focus {
+        box-shadow: none;
+        border-color: transparent;
+    }
+    
+    .faq-accordion .accordion-button::after {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23ff6b6b'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
+    }
+    
+    .faq-accordion .accordion-body {
+        padding: 1.5rem;
+        color: #6c757d;
+    }
+    
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .page-header h1 {
+            font-size: 2.2rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .contact-icon {
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+    }
+</style>
+
+<div class="contact-page">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="page-header">
+                    <h1><i class="bi bi-chat-heart-fill me-2"></i>Contact HeartConnect</h1>
+                    <p class="lead text-muted mt-3">We'd love to hear from you! Reach out with questions or feedback.</p>
+                </div>
+                
+                <div class="row g-4 mb-5">
+                    <div class="col-md-6">
+                        <div class="contact-card">
+                            <div class="card-body">
+                                <h2 class="h3 mb-4" style="color: #ff6b6b;">Contact Information</h2>
+                                <p class="text-muted mb-4">Our team is ready to help you with any questions about our dating platform.</p>
+                                
+                                <div class="contact-info">
+                                    <div class="contact-info-item">
+                                        <div class="contact-icon">
+                                            <i class="bi bi-geo-alt-fill"></i>
+                                        </div>
+                                        <div class="contact-info-text">
+                                            <h3>Our Location</h3>
+                                            <p>Plama Vihar Sector 23A, Gurgaon 122017</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="contact-info-item">
+                                        <div class="contact-icon">
+                                            <i class="bi bi-telephone-fill"></i>
+                                        </div>
+                                        <div class="contact-info-text">
+                                            <h3>Phone Number</h3>
+                                            <p>+91 8298848918</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="contact-info-item">
+                                        <div class="contact-icon">
+                                            <i class="bi bi-envelope-fill"></i>
+                                        </div>
+                                        <div class="contact-info-text">
+                                            <h3>Email Address</h3>
+                                            <p>rk9570114699@gmail.com</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="contact-card">
+                            <div class="card-body">
+                                <h2 class="h3 mb-4" style="color: #ff6b6b;">Send Us a Message</h2>
+                                <form method="post" class="contact-form">
+                                    {% csrf_token %}
+                                    <div class="mb-3">
+                                        <label for="name" class="form-label">Your Name</label>
+                                        <input type="text" class="form-control" id="name" name="name" placeholder="Enter your name" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label">Email Address</label>
+                                        <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="subject" class="form-label">Subject</label>
+                                        <input type="text" class="form-control" id="subject" name="subject" placeholder="What's this about?" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="message" class="form-label">Your Message</label>
+                                        <textarea class="form-control" id="message" name="message" rows="4" placeholder="Type your message here..." required></textarea>
+                                    </div>
+                                    <button type="submit" class="submit-btn">
+                                        <i class="bi bi-send-fill me-2"></i>Send Message
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-card mb-5">
+                    <div class="card-body">
+                        <h2 class="h3 mb-4" style="color: #ff6b6b;">Frequently Asked Questions</h2>
+                        <div class="accordion faq-accordion" id="faqAccordion">
+                            <div class="accordion-item">
+                                <h3 class="accordion-header" id="headingOne">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true">
+                                        <i class="bi bi-question-circle-fill me-2" style="color: #ff6b6b;"></i> How does HeartConnect match people?
+                                    </button>
+                                </h3>
+                                <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body">
+                                        Our advanced matching algorithm considers multiple factors including your profile details, interests, personality traits, and preferences to suggest highly compatible partners. The more information you provide in your profile, the better our system can match you with potential partners who share your values and lifestyle.
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h3 class="accordion-header" id="headingTwo">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                        <i class="bi bi-currency-exchange me-2" style="color: #ff6b6b;"></i> Is HeartConnect free to use?
+                                    </button>
+                                </h3>
+                                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body">
+                                        Yes! HeartConnect offers a completely free basic membership that allows you to create a profile, browse matches, and send limited messages. We also offer premium membership options that provide additional features like unlimited messaging, advanced matching filters, and profile boosting.
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h3 class="accordion-header" id="headingThree">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                        <i class="bi bi-shield-lock me-2" style="color: #ff6b6b;"></i> How do I delete my account?
+                                    </button>
+                                </h3>
+                                <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body">
+                                        You can delete your account at any time by going to your profile settings and selecting "Delete Account." This action is irreversible and will permanently remove all your data from our systems, including your profile information, photos, and message history.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add animation to contact info items
+    document.querySelectorAll('.contact-info-item').forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateX(5px)';
+            this.querySelector('.contact-icon').style.transform = 'scale(1.1)';
+            this.querySelector('.contact-icon').style.background = 'linear-gradient(135deg, #ff6b6b, #ffbe76)';
+            this.querySelector('.contact-icon').style.color = 'white';
+        });
+        
+        item.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateX(0)';
+            this.querySelector('.contact-icon').style.transform = 'scale(1)';
+            this.querySelector('.contact-icon').style.background = 'linear-gradient(135deg, rgba(255, 107, 107, 0.1) 0%, rgba(255, 190, 118, 0.1) 100%)';
+            this.querySelector('.contact-icon').style.color = '#ff6b6b';
+        });
+    });
+    
+    // Add focus effects to form inputs
+    document.querySelectorAll('.form-control').forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'translateY(-3px)';
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'translateY(0)';
+        });
+    });
+</script>
+{% endblock %}
+
+

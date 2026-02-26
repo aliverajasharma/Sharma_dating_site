@@ -1,0 +1,176 @@
+{% extends "dating_app/base.html" %}
+{% load static %}
+
+{% block title %}About Us{% endblock %}
+
+{% block content %}
+<style>
+    .about-header {
+        background: linear-gradient(135deg, #ff6b6b, #5f27cd);
+        color: white;
+        padding: 3rem 0;
+        margin-bottom: 3rem;
+        border-radius: 0 0 20px 20px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .about-header h1 {
+        font-weight: 800;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .section-title {
+        color: #5f27cd;
+        position: relative;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .section-title:after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 50px;
+        height: 3px;
+        background: #ff6b6b;
+    }
+    
+    .value-card {
+        border-left: 4px solid #5f27cd;
+        transition: all 0.3s ease;
+        margin-bottom: 15px;
+        border-radius: 0 8px 8px 0;
+    }
+    
+    .value-card:hover {
+        transform: translateX(10px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .team-card {
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .team-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    }
+    
+    .team-card img {
+        height: 250px;
+        object-fit: cover;
+        transition: all 0.5s ease;
+    }
+    
+    .team-card:hover img {
+        transform: scale(1.05);
+    }
+    
+    .team-card .card-body {
+        background: white;
+        text-align: center;
+    }
+    
+    .team-card .card-title {
+        color: #5f27cd;
+        font-weight: 600;
+    }
+    
+    .story-text {
+        line-height: 1.8;
+        color: #555;
+    }
+    
+    .highlight {
+        background: linear-gradient(120deg, #f6d365 0%, #fda085 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        font-weight: 700;
+    }
+</style>
+
+<div class="about-header text-center">
+    <div class="container">
+        <h1 class="display-4">About Our Dating Platform</h1>
+        <p class="lead">Connecting hearts with technology and care</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-md-6">
+            <h2 class="section-title">Our Story</h2>
+            <p class="story-text">Founded in <span class="highlight">2025</span>, DatingSite was created with the mission to help people find <span class="highlight">meaningful connections</span> in a safe and welcoming environment.</p>
+            <p class="story-text">Our team of relationship experts and technologists have worked together to create a platform that combines <span class="highlight">advanced matching algorithms</span> with a user-friendly interface that makes finding your perfect match both easy and enjoyable.</p>
+        </div>
+        <div class="col-md-6">
+            <h2 class="section-title">Our Values</h2>
+            <div class="value-card p-4 bg-white">
+                <h5><strong>Authenticity</strong></h5>
+                <p>We encourage users to be their true selves and build genuine connections.</p>
+            </div>
+            <div class="value-card p-4 bg-white">
+                <h5><strong>Safety First</strong></h5>
+                <p>Your privacy and security are our top priorities with advanced protection measures.</p>
+            </div>
+            <div class="value-card p-4 bg-white">
+                <h5><strong>Inclusivity</strong></h5>
+                <p>We welcome people from all walks of life and celebrate diversity.</p>
+            </div>
+            <div class="value-card p-4 bg-white">
+                <h5><strong>Continuous Innovation</strong></h5>
+                <p>We constantly improve our platform to serve you better and enhance your experience.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-5 text-center">
+        <h2 class="section-title mb-5">Meet the Team</h2>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="team-card">
+                    <img src="{% static 'images/raja1.jpg' %}" class="card-img-top" alt="RAJA KUMAR">
+                    <div class="card-body">
+                        <h5 class="card-title">RAJA KUMAR</h5>
+                        <p class="text-muted">Founder & CEO</p>
+                        <p class="small">Visionary leader with passion for connecting people</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="team-card">
+                    <img src="{% static 'images/anj.jpg' %}" class="card-img-top" alt="ANJALI KUMARI">
+                    <div class="card-body">
+                        <h5 class="card-title">ANJALI KUMARI</h5>
+                        <p class="text-muted">Head of Product</p>
+                        <p class="small">Creates delightful user experiences</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="team-card">
+                    <img src="{% static 'images/raja.jpg' %}" class="card-img-top" alt="RAJA KUMAR">
+                    <div class="card-body">
+                        <h5 class="card-title">RAJA KUMAR</h5>
+                        <p class="text-muted">Lead Developer</p>
+                        <p class="small">Builds the technology behind the magic</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="text-center mt-5 pt-4">
+        <h3 class="mb-4">Ready to find your perfect match?</h3>
+        <a href="{% url "register" %}" class="btn btn-primary btn-lg px-5 py-3" style="background: linear-gradient(135deg, #ff6b6b, #5f27cd); border: none;">
+            Join Now - It's Free!
+        </a>
+    </div>
+</div>
+{% endblock %}

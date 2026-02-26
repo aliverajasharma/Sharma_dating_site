@@ -1,0 +1,71 @@
+{% extends "dating_app/base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <img src="{{ viewed_profile.profile_pic.url }}" class="card-img-top" alt="{{ viewed_user.username }}" style="height: 300px; object-fit: cover;">
+                <div class="card-body text-center">
+                    <h2 class="card-title">{{ viewed_user.username }}</h2>
+                    <p class="text-muted">{{ viewed_profile.get_gender_display }}, {{ viewed_profile.age }} years</p>
+                    
+                    {% if is_match %}
+                    <div class="alert alert-success mb-3">
+                        <i class="bi bi-heart-fill"></i> It's a match!
+                    </div>
+                    <a href="{% url 'chat' viewed_user.username %}" class="btn btn-success mb-2">
+                        <i class="bi bi-chat-dots"></i> Send Message
+                    </a>
+                    {% else %}
+                    <form method="POST" action="{% url 'like_profile' viewed_user.username %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary mb-2">
+                            <i class="bi bi-heart"></i> Like Profile
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">About {{ viewed_user.username }}</h3>
+                </div>
+                <div class="card-body">
+                    <h4 class="mb-3">Bio</h4>
+                    <p>{{ viewed_profile.bio|linebreaks }}</p>
+                    
+                    <h4 class="mb-3 mt-4">Details</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">
+                                    <strong>Location:</strong> {{ viewed_profile.location }}
+                                </li>
+                                <li class="list-group-item">
+                                    <strong>Birth Date:</strong> {{ viewed_profile.birth_date }}
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">
+                                    <strong>Gender:</strong> {{ viewed_profile.get_gender_display }}
+                                </li>
+                                <li class="list-group-item">
+                                    <strong>Member Since:</strong> {{ viewed_user.date_joined|date:"F Y" }}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <h4 class="mb-3 mt-4">Interests</h4>
+                    <p>{{ viewed_profile.interests|linebreaks }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,295 @@
+{% extends 'dating_app/base.html' %}
+
+{% block content %}
+<style>
+    /* Chat Page Styles */
+    .chat-page-container {
+        animation: fadeIn 0.6s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Profile Card */
+    .profile-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .profile-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .profile-img {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border: 3px solid white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .profile-card:hover .profile-img {
+        transform: scale(1.05);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    /* Chat Container */
+    .chat-container {
+        height: 500px;
+        overflow-y: auto;
+        padding: 20px;
+        background-color: #f8f9fa;
+        border-radius: 15px 15px 0 0;
+        scroll-behavior: smooth;
+    }
+    
+    /* Messages */
+    .message {
+        display: flex;
+        margin-bottom: 15px;
+        animation: messageIn 0.3s ease;
+    }
+    
+    @keyframes messageIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .message.sent {
+        justify-content: flex-end;
+    }
+    
+    .message.received {
+        justify-content: flex-start;
+    }
+    
+    .message-content {
+        max-width: 70%;
+        padding: 12px 18px;
+        border-radius: 18px;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+    
+    .message.sent .message-content {
+        background: linear-gradient(135deg, #ff6b6b, #ffbe76);
+        color: white;
+        box-shadow: 0 3px 10px rgba(255, 107, 107, 0.2);
+    }
+    
+    .message.received .message-content {
+        background-color: white;
+        color: #333;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+    
+    .message-time {
+        font-size: 0.75rem;
+        opacity: 0.8;
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+    }
+    
+    /* Chat Header */
+    .chat-header {
+        background: linear-gradient(135deg, #ff6b6b, #ffbe76);
+        color: white;
+        border-radius: 15px 15px 0 0 !important;
+        border-bottom: none;
+    }
+    
+    .match-badge {
+        background-color: white;
+        color: #ff6b6b;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 50px;
+    }
+    
+    /* Message Form */
+    .message-form {
+        border-top: 1px solid #eee;
+        padding: 15px;
+        background-color: white;
+        border-radius: 0 0 15px 15px;
+    }
+    
+    .message-input {
+        border-radius: 50px;
+        padding: 12px 20px;
+        border: 2px solid #e9ecef;
+        resize: none;
+        transition: all 0.3s ease;
+    }
+    
+    .message-input:focus {
+        border-color: #ff6b6b;
+        box-shadow: 0 0 0 0.25rem rgba(255, 107, 107, 0.25);
+    }
+    
+    .send-btn {
+        border-radius: 50px;
+        padding: 12px 25px;
+        font-weight: 600;
+        background: linear-gradient(135deg, #ff6b6b, #ffbe76);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .send-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+    }
+    
+    /* Empty State */
+    .empty-chat {
+        animation: float 4s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+    
+    /* Scrollbar Styling */
+    .chat-container::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    .chat-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    .chat-container::-webkit-scrollbar-thumb {
+        background: #ff6b6b;
+        border-radius: 10px;
+    }
+    
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .profile-card {
+            margin-bottom: 20px;
+        }
+        
+        .chat-container {
+            height: 400px;
+        }
+    }
+</style>
+
+<div class="container py-4 chat-page-container">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card profile-card">
+                <div class="card-body text-center">
+                    <img src="{{ other_user.profile_pic.url }}" alt="Profile picture" class="rounded-circle profile-img mb-3">
+                    <h3>{{ other_user.get_full_name }}</h3>
+                    <p class="text-muted">{{ other_user.age }} years old</p>
+                    <p><i class="bi bi-geo-alt-fill me-1"></i>{{ other_user.city }}, {{ other_user.country.name }}</p>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'profile' other_user.username %}" class="btn btn-outline-primary mb-2">
+                            <i class="bi bi-person-lines-fill me-1"></i>View Profile
+                        </a>
+                        <a href="{% url 'matches' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Back to Matches
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header chat-header d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0">
+                        <i class="bi bi-chat-heart-fill me-2"></i>Chat with {{ other_user.first_name }}
+                    </h3>
+                    <span class="match-badge">
+                        <i class="bi bi-heart-fill me-1"></i>Match since {{ match.matched_at|date:"M d, Y" }}
+                    </span>
+                </div>
+                
+                <div class="card-body chat-container" id="chat-container">
+                    {% for message in messages %}
+                    <div class="message {% if message.sender == request.user %}sent{% else %}received{% endif %}">
+                        <div class="message-content">
+                            <p class="mb-1">{{ message.content }}</p>
+                            <div class="message-time">
+                                {{ message.sent_at|time }}
+                                {% if message.sender == request.user %}
+                                    {% if message.is_read %}
+                                    <i class="bi bi-check-all ms-2"></i>
+                                    {% else %}
+                                    <i class="bi bi-check ms-2"></i>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4 empty-chat">
+                        <i class="bi bi-chat-square-text fs-1 text-muted mb-3"></i>
+                        <p class="text-muted">No messages yet. Say hello to start the conversation!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="card-footer message-form">
+                    <form method="post" id="message-form">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            {{ form.content }}
+                            <button type="submit" class="btn send-btn">
+                                <i class="bi bi-send-fill me-1"></i>Send
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Scroll to bottom of chat container
+    const chatContainer = document.getElementById('chat-container');
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+    
+    // Auto-focus the message input
+    document.querySelector('textarea[name="content"]').focus();
+    
+    // Add animation to sent messages
+    document.getElementById('message-form').addEventListener('submit', function() {
+        const messageInput = this.querySelector('textarea');
+        if (messageInput.value.trim() !== '') {
+            setTimeout(() => {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 100);
+        }
+    });
+    
+    // Add hover effect to profile image
+    const profileImg = document.querySelector('.profile-img');
+    profileImg.addEventListener('mouseenter', function() {
+        this.style.transform = 'scale(1.05)';
+        this.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.15)';
+    });
+    
+    profileImg.addEventListener('mouseleave', function() {
+        this.style.transform = 'scale(1)';
+        this.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.1)';
+    });
+</script>
+{% endblock %}
+{% endblock %}

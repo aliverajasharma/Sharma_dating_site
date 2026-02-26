@@ -1,0 +1,257 @@
+{% extends 'dating_app/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<style>
+    /* Edit Profile Page Styles */
+    .profile-edit-container {
+        animation: fadeInUp 0.6s ease;
+    }
+    
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Card Styles */
+    .profile-edit-card {
+        border: none;
+        border-radius: 18px;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .profile-edit-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .card-header {
+        background: linear-gradient(135deg, #ff6b6b, #ffbe76);
+        color: white;
+        padding: 1.5rem;
+        text-align: center;
+        border-bottom: none;
+    }
+    
+    .card-header h2 {
+        font-weight: 700;
+        margin: 0;
+        position: relative;
+    }
+    
+    .card-header h2::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 3px;
+        background-color: white;
+        border-radius: 3px;
+    }
+    
+    /* Form Styles */
+    .card-body {
+        padding: 2rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-group:hover {
+        transform: translateX(5px);
+    }
+    
+    /* Input Fields */
+    .form-control {
+        border-radius: 12px;
+        padding: 12px 15px;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: #ff6b6b;
+        box-shadow: 0 0 0 0.25rem rgba(255, 107, 107, 0.25);
+    }
+    
+    /* File Upload */
+    .custom-file-input {
+        opacity: 0;
+        position: absolute;
+        z-index: -1;
+    }
+    
+    .custom-file-label {
+        border-radius: 12px;
+        padding: 12px 15px;
+        border: 2px dashed #e9ecef;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        display: block;
+    }
+    
+    .custom-file-label:hover {
+        border-color: #ff6b6b;
+        background-color: rgba(255, 107, 107, 0.05);
+    }
+    
+    /* Profile Picture Preview */
+    .profile-pic-preview {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        display: block;
+        margin: 0 auto 20px;
+    }
+    
+    .profile-pic-preview:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    /* Button Styles */
+    .btn-primary {
+        background: linear-gradient(135deg, #ff6b6b, #ffbe76);
+        border: none;
+        padding: 12px 24px;
+        border-radius: 50px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+    }
+    
+    .btn-outline-secondary {
+        border-radius: 50px;
+        padding: 12px 24px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-outline-secondary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(108, 117, 125, 0.1);
+    }
+    
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .card-header {
+            padding: 1.25rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .profile-pic-preview {
+            width: 100px;
+            height: 100px;
+        }
+    }
+</style>
+
+<div class="container py-5 profile-edit-container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card profile-edit-card">
+                <div class="card-header">
+                    <h2 class="text-center">
+                        <i class="bi bi-person-gear me-2"></i>Edit Profile
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Profile Picture Preview -->
+                        <div class="text-center mb-4">
+                            {% if form.instance.profile_pic %}
+                                <img src="{{ form.instance.profile_pic.url }}" alt="Current Profile" class="profile-pic-preview" id="profilePicPreview">
+                            {% else %}
+                                <img src="{% static 'images/default-profile.png' %}" alt="Default Profile" class="profile-pic-preview" id="profilePicPreview">
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Profile Picture Upload -->
+                        <div class="form-group">
+                            <label class="custom-file-label" for="id_profile_pic">
+                                <i class="bi bi-camera-fill me-2"></i>Change Profile Picture
+                            </label>
+                            <input type="file" name="profile_pic" accept="image/*" class="custom-file-input" id="id_profile_pic">
+                        </div>
+                        
+                        <!-- Other Form Fields -->
+                        {{ form.bio|as_crispy_field }}
+                        {{ form.city|as_crispy_field }}
+                        {{ form.country|as_crispy_field }}
+                        {{ form.birth_date|as_crispy_field }}
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save-fill me-2"></i>Save Changes
+                            </button>
+                            <a href="{% url 'profile' user.username %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Profile picture preview
+    document.getElementById('id_profile_pic').addEventListener('change', function(event) {
+        const [file] = event.target.files;
+        if (file) {
+            const preview = document.getElementById('profilePicPreview');
+            preview.src = URL.createObjectURL(file);
+            preview.onload = function() {
+                URL.revokeObjectURL(preview.src);
+            }
+        }
+    });
+    
+    // Add animation to form groups on focus
+    document.querySelectorAll('.form-control').forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'translateX(5px)';
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'translateX(0)';
+        });
+    });
+    
+    // Add pulse animation to profile picture on hover
+    const profilePic = document.getElementById('profilePicPreview');
+    profilePic.addEventListener('mouseenter', function() {
+        this.style.transform = 'scale(1.05)';
+        this.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.15)';
+    });
+    
+    profilePic.addEventListener('mouseleave', function() {
+        this.style.transform = 'scale(1)';
+        this.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.1)';
+    });
+</script>
+{% endblock %}

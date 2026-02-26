@@ -1,0 +1,436 @@
+{% extends "dating_app/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Modern Color Palette */
+    :root {
+        --primary-color: #ff6b6b;
+        --secondary-color: #ffbe76;
+        --dark-color: #292b2c;
+        --light-color: #f8f9fa;
+        --accent-color: #4ecdc4;
+    }
+
+    /* Hero Section */
+    .hero-section {
+        width: 100%;
+        height: 100vh;
+        background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), 
+                    url('{% static "images/bg4.webp" %}');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        animation: fadeIn 1s ease;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100px;
+        background: linear-gradient(transparent, var(--light-color));
+        z-index: 1;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        animation: slideUp 1s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from { transform: translateY(50px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Typography */
+    .display-4 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+        text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+        position: relative;
+        display: inline-block;
+    }
+
+    .display-4::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        border-radius: 2px;
+    }
+
+    .lead {
+        font-size: 1.5rem;
+        margin-bottom: 2rem;
+        text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+    }
+
+    /* Buttons */
+    .btn-hero {
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        margin: 0 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border: none;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    .btn-outline-primary {
+        color: white;
+        border: 2px solid white;
+        background: transparent;
+    }
+
+    .btn-outline-primary:hover {
+        background: rgba(255,255,255,0.1);
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    /* Features Section */
+    .features-section {
+        padding: 100px 0;
+        background-color: var(--light-color);
+        position: relative;
+    }
+
+    .section-title {
+        position: relative;
+        margin-bottom: 60px;
+        text-align: center;
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    }
+
+    .feature-card {
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        background: white;
+        height: 100%;
+        margin-bottom: 30px;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+
+    .feature-icon {
+        font-size: 2.5rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover .feature-icon {
+        transform: scale(1.2);
+        color: var(--secondary-color);
+    }
+
+    /* Testimonials Section */
+    .testimonials {
+        background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), 
+                    url('{% static "images/raja1.jpg" %}');
+        background-size: cover;
+        background-attachment: fixed;
+        background-position: center;
+        color: white;
+        padding: 100px 0;
+        position: relative;
+    }
+
+    .testimonial-card {
+        background-color: rgba(255,255,255,0.95);
+        color: var(--dark-color);
+        border-radius: 15px;
+        transition: all 0.4s ease;
+        height: 100%;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        overflow: hidden;
+    }
+
+    .testimonial-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    }
+
+    .testimonial-img {
+        width: 70px;
+        height: 70px;
+        object-fit: cover;
+        border: 3px solid var(--primary-color);
+        transition: all 0.3s ease;
+    }
+
+    .testimonial-card:hover .testimonial-img {
+        transform: scale(1.1);
+        border-color: var(--secondary-color);
+    }
+
+    /* CTA Section */
+    .cta-section {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url('{% static "images/pattern.png" %}');
+        opacity: 0.1;
+        z-index: 1;
+    }
+
+    .cta-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .btn-cta {
+        background: white;
+        color: var(--primary-color);
+        border: none;
+        padding: 15px 40px;
+        border-radius: 50px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .btn-cta:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        color: var(--primary-color);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .display-4 {
+            font-size: 2.5rem;
+        }
+        
+        .lead {
+            font-size: 1.2rem;
+        }
+        
+        .hero-section {
+            height: auto;
+            padding: 100px 0;
+        }
+        
+        .btn-hero {
+            display: block;
+            width: 80%;
+            margin: 10px auto;
+        }
+    }
+</style>
+
+<div class="hero-section">
+    <div class="container hero-content">
+        <h1 class="display-4">Find Your Perfect Match</h1>
+        <p class="lead">Connect with like-minded people and start your journey together</p>
+        <div class="mt-4">
+            {% if not user.is_authenticated %}
+            <a href="{% url 'register' %}" class="btn btn-primary btn-hero">Sign Up Free</a>
+            <a href="{% url 'login' %}" class="btn btn-outline-primary btn-hero">Login</a>
+            {% else %}
+            <a href="{% url 'browse' %}" class="btn btn-primary btn-hero">Browse Profiles</a>
+            <a href="{% url 'matches' %}" class="btn btn-outline-primary btn-hero">View Matches</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="features-section">
+    <div class="container">
+        <h2 class="section-title text-center">Why Choose Us?</h2>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card feature-card">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-people feature-icon"></i>
+                        <h3 class="card-title">Large Community</h3>
+                        <p class="card-text">Join thousands of singles looking for meaningful connections in your area and beyond.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-shield-lock feature-icon"></i>
+                        <h3 class="card-title">Safe & Secure</h3>
+                        <p class="card-text">Your privacy and security are our top priorities with verified profiles and encryption.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-chat-dots feature-icon"></i>
+                        <h3 class="card-title">Easy Communication</h3>
+                        <p class="card-text">Chat with your matches in a friendly environment with our built-in messaging system.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="testimonials">
+    <div class="container">
+        <h2 class="section-title text-center text-white">Success Stories</h2>
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card testimonial-card h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="{% static 'images/1.jpg' %}" class="rounded-circle testimonial-img me-3" alt="SHUBHAM & SUMAN">
+                            <div>
+                                <h5 class="mb-0">SHUBHAM & SUMAN</h5>
+                                <p class="text-muted">Married since 2025</p>
+                            </div>
+                        </div>
+                        <p class="mb-0">"We met on this platform and instantly connected. Now we're happily married with a baby on the way! The matching system really understood what we were looking for."</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card testimonial-card h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="{% static 'images/2.jpg' %}" class="rounded-circle testimonial-img me-3" alt="RANJEET & RANI">
+                            <div>
+                                <h5 class="mb-0">RANJEET & RANI</h5>
+                                <p class="text-muted">Together since 2025</p>
+                            </div>
+                        </div>
+                        <p class="mb-0">"The matching algorithm really works! We were matched based on our interests and values. Three years later, we're planning our future together."</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card testimonial-card h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="{% static 'images/AjR.jpeg' %}" class="rounded-circle testimonial-img me-3" alt="ANJALI & RAVI">
+                            <div>
+                                <h5 class="mb-0">ANJALI & RAVI</h5>
+                                <p class="text-muted">Married since 2025</p>
+                            </div>
+                        </div>
+                        <p class="mb-0">"This app brought us together, and now we're building a beautiful life—with a little one on the way! We couldn't be happier with how things turned out."</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card testimonial-card h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="{% static 'images/3.jpg' %}" class="rounded-circle testimonial-img me-3" alt="RITESH RAJ & VIJAYA LAXMI">
+                            <div>
+                                <h5 class="mb-0">RITESH RAJ & VIJAYA LAXMI</h5>
+                                <p class="text-muted">Engaged since 2023</p>
+                            </div>
+                        </div>
+                        <p class="mb-0">"We found each other on this platform, clicked right away, and now we're planning our wedding! The icebreaker questions made starting conversations so easy."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="cta-section">
+    <div class="container cta-content">
+        <h2 class="mb-4">Ready to Find Your Match?</h2>
+        <p class="lead mb-4">Join thousands of happy couples who found love through our platform</p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="btn btn-cta btn-lg">Get Started Now</a>
+        {% else %}
+        <a href="{% url 'browse' %}" class="btn btn-cta btn-lg">Browse Profiles</a>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Add animation to elements when they come into view
+    const animateOnScroll = () => {
+        const elements = document.querySelectorAll('.feature-card, .testimonial-card');
+        
+        elements.forEach(element => {
+            const elementPosition = element.getBoundingClientRect().top;
+            const screenPosition = window.innerHeight / 1.3;
+            
+            if(elementPosition < screenPosition) {
+                element.style.opacity = '1';
+                element.style.transform = 'translateY(0)';
+            }
+        });
+    };
+
+    // Set initial state for animation
+    document.querySelectorAll('.feature-card, .testimonial-card').forEach(element => {
+        element.style.opacity = '0';
+        element.style.transform = 'translateY(30px)';
+        element.style.transition = 'all 0.6s ease';
+    });
+
+    // Run on load and scroll
+    window.addEventListener('load', animateOnScroll);
+    window.addEventListener('scroll', animateOnScroll);
+</script>
+{% endblock %}
